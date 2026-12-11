@@ -161,6 +161,16 @@ def begin_analysis(selection):
     for field in ['videos','configs']:
         request[field]={r:str(Path(v).expanduser().resolve()) if v else '' for r,v in request[field].items()}
     request['model']=str(Path(request['model']).expanduser().resolve())
+    # Weights are supplied at runtime rather than committed to GitHub.
+    if not Path(request['model']).is_file() and Path(request['model']).name=='yolo11n.pt':
+        from analysis_runtime import runtime_info
+        runtime_info()
+        from ultralytics import YOLO
+        with st.spinner('최초 실행용 YOLO11n 모델을 준비하는 중…'):
+            detector=YOLO('yolo11n.pt')
+            request['model']=str(Path(detector.ckpt_path).resolve())
+        if not Path(request['model']).is_file():
+            raise ValueError('YOLO11n 모델 준비에 실패했습니다. 시연 설정에서 모델 경로를 확인하세요.')
     if request.get('north_s_model'):
         request['north_s_model']=str(Path(request['north_s_model']).expanduser().resolve())
     start_run(request);save_settings(request)
