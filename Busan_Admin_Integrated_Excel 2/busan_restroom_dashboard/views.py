@@ -187,6 +187,21 @@ SIGNAGE_FILL_STYLE=SIGNAGE_FILL_STYLE.replace('</style>','\n.sg-item .sign-conge
 # The removed footer's space is distributed between the remaining text rows.
 SIGNAGE_SPACING_STYLE='<style id="signage-card-spacing">\n.sg-item{grid-template-rows:auto auto auto minmax(0,1fr) auto;row-gap:8px;padding:14px 16px}\n.sg-item h3{line-height:1.5}\n.sg-item .sign-congestion{line-height:1.45}\n.sg-item>.small{line-height:1.5}\n.sg-item .minutes{line-height:1.25}\n.sg-item .sign-counts{line-height:1.5;padding-top:5px}\n.sg-item .sign-counts>div{gap:5px}\n@container(max-height:540px){.sg-item{row-gap:5px;padding:10px 12px}.sg-item .minutes{line-height:1.2}}\n@media(max-width:700px){.sg-item{min-height:235px;row-gap:10px;padding:18px}.sg-item .minutes{line-height:1.35}}\n</style>'
 
+
+# Keep the five card rows independent, including long unknown-state labels.
+SIGNAGE_SPACING_STYLE += '''<style id="signage-readable-cards">
+.sg-side #sign-items{gap:10px}
+.sg-side .sg-item{grid-template-rows:auto auto auto minmax(36px,1fr) auto;row-gap:5px;padding:10px 12px}
+.sg-side .sg-item h3{font-size:12px;line-height:1.4}
+.sg-side .sg-item>div.sign-congestion{font-size:12px!important;line-height:1.3;padding:3px 7px;white-space:normal;overflow-wrap:anywhere}
+.sg-side .sg-item>div.small{font-size:10px!important;line-height:1.35}
+.sg-side .sg-item .minutes{font-size:clamp(16px,2.5cqh,24px);line-height:1.35;letter-spacing:-.4px;min-height:36px;white-space:normal;overflow-wrap:anywhere;align-self:center}
+.sg-side .sg-item .minutes span{font-size:12px}
+.sg-side .sg-item>div.sign-counts{font-size:10px!important;line-height:1.4;padding-top:3px}
+.sg-side .sign-counts strong{font-size:15px;line-height:1.3}
+@media(max-width:700px){.sg-side .sg-item{min-height:190px}.sg-side .sg-item .minutes{font-size:22px}}
+</style>'''
+
 def signage(records,current,t,cfg):
     recs={r:at(records[r],t) if records[r] and t<=float(records[r][-1]['interval_end_s'])+1.1 else None for r in ROOMS}
     vals={}
