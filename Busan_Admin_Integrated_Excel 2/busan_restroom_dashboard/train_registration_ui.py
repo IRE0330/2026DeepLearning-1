@@ -11,6 +11,21 @@ from train_ui import connection_config
 XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 
+
+def save_matched_schedule(matched, db_config):
+    """Persist once, invalidate readers and open the saved date on rerun."""
+    if matched.empty:
+        raise ValueError('저장할 운행 기록이 없습니다. 날짜 범위와 운행요일을 확인하세요.')
+    saved = save_records(matched, db_config)
+    st.session_state.pop('_train_schedule_cache', None)
+    st.session_state['_train_open_saved_day'] = pd.Timestamp(matched['날짜'].min()).date()
+    st.session_state['_train_saved_notice'] = (
+        f"열차 기록 저장 완료 · 신규 {saved['inserted']:,}건 · 중복 제외 {saved['skipped']:,}건"
+        " · 운행정보 조회와 메인 대시보드에 반영했습니다."
+    )
+    return saved
+
+
 def render_train_registration(cfg):
     st.caption('KTX·일반열차 엑셀을 한 번에 올리세요. 경부선 시트와 열차 종류를 자동 인식합니다.')
     db_config = connection_config(cfg)
@@ -65,10 +80,14 @@ def render_train_registration(cfg):
                                '부산역_열차시간표.xlsx', XLSX_MIME)
             st.subheader('날짜별 운행요일 매칭')
             st.caption('부산역에 도착하거나 출발하는 날짜의 범위를 선택하세요. 시간표가 이 기간에 유효한지 확인 후 사용하세요.')
+            dashboard_day = pd.Timestamp(cfg.get('capture_date') or date.today()).date()
+            st.caption(f'현재 CCTV 기준일: {dashboard_day} · 메인 대시보드에 표시하려면 저장 기간에 이 날짜를 포함하세요.')
             with st.form('date_matching'):
-                start_date = st.date_input('시작일', value=date.today())
-                end_date = st.date_input('종료일', value=date.today())
-                generate = st.form_submit_button('날짜별 기록 생성')
+                start_date = st.date_input('시작일', value=dashboard_day)
+                end_date = st.date_input('종료일', value=dashboard_day)
+                save_generated = st.form_submit_button('날짜별 기록 생성 및 저장', type='primary')
+                preview_generated = st.form_submit_button('미리보기만 생성')
+                generate = save_generated or preview_generated
             signature = tuple(signatures)
             if st.session_state.get('matching_signature') != signature:
                 st.session_state.pop('matched_records', None)
@@ -79,6 +98,13 @@ def render_train_registration(cfg):
                 st.session_state['matched_records'] = matched
                 st.session_state['matching_signature'] = signature
                 st.session_state['matching_period'] = (start_date, end_date)
+                if save_generated:
+                    if matched.empty:
+                        st.warning('선택한 기간에 운행 기록이 없어 저장하지 않았습니다. 날짜와 운행요일을 확인하세요.')
+                    else:
+                        with st.spinner('날짜별 열차기록 저장 중…'):
+                            save_matched_schedule(matched, db_config)
+                        st.rerun()
             if 'matched_records' in st.session_state:
                 matched = st.session_state['matched_records']
                 a, b = st.session_state['matching_period']
@@ -92,10 +118,7 @@ def render_train_registration(cfg):
                 if st.button('시간표 저장', type='primary', disabled=matched.empty):
                     try:
                         with st.spinner('열차기록 저장 중…'):
-                            saved = save_records(matched, db_config)
-                        st.session_state.pop('_train_schedule_cache', None)
-                        st.session_state['_train_open_saved_day'] = pd.Timestamp(matched['날짜'].min()).date()
-                        st.session_state['_train_saved_notice']=f"열차 기록 저장 완료 · 신규 {saved['inserted']:,}건 · 중복 제외 {saved['skipped']:,}건"
+                            save_matched_schedule(matched, db_config)
                         st.rerun()
                     except Exception as error:
                         st.error(f'시간표 저장 실패: {error}')
