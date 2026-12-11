@@ -10,9 +10,17 @@ from core import DATA
 def workspace_url(kind='automodel'):
     name='AUTOMODEL_URL' if kind=='automodel' else 'ADMIN_URL'
     fallback='http://localhost:8502' if kind=='automodel' else 'http://localhost:8501'
-    value=os.environ.get(name,fallback).strip()
+    value=os.environ.get(name,'').strip()
     parsed=urlsplit(value)
-    return value if parsed.scheme in ('http','https') and parsed.netloc else fallback
+    if parsed.scheme in ('http','https') and parsed.netloc:
+        return value
+    # Hosted workspaces share one server and model store. Local launchers
+    # can continue to provide separate server URLs through the environment.
+    current=urlsplit(st.context.url)
+    if current.scheme in ('http','https') and current.hostname not in (None,'localhost','127.0.0.1','::1'):
+        query='workspace=automodel' if kind=='automodel' else ''
+        return current._replace(query=query,fragment='').geturl()
+    return fallback
 
 
 def shared_models():
