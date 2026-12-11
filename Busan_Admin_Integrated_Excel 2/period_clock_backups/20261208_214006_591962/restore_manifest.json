@@ -1,0 +1,30 @@
+[
+  {
+    "path": "busan_restroom_dashboard/model_ui.py",
+    "existed": true
+  },
+  {
+    "path": "busan_restroom_dashboard/app.py",
+    "existed": true
+  },
+  {
+    "path": "busan_restroom_dashboard/prediction_ui.py",
+    "existed": true
+  },
+  {
+    "path": "busan_restroom_dashboard/prediction_csv.py",
+    "existed": true
+  },
+  {
+    "path": "busan_restroom_dashboard/simulation_clock.py",
+    "existed": true
+  },
+  {
+    "path": "busan_restroom_dashboard/platform_signage.py",
+    "existed": true
+  },
+  {
+    "path": "busan_restroom_dashboard/platform_signage.js",
+    "existed": true
+  }
+]

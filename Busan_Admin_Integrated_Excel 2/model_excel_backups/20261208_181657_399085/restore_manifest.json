@@ -1,0 +1,34 @@
+[
+  {
+    "path": "model_runtime_setup.py",
+    "existed": false
+  },
+  {
+    "path": "busan_restroom_dashboard/combination_store.py",
+    "existed": true
+  },
+  {
+    "path": "busan_restroom_dashboard/reuse_ui.py",
+    "existed": true
+  },
+  {
+    "path": "busan_restroom_dashboard/model_ui.py",
+    "existed": true
+  },
+  {
+    "path": "busan_restroom_dashboard/prediction_csv.py",
+    "existed": true
+  },
+  {
+    "path": "busan_restroom_dashboard/prediction_ui.py",
+    "existed": true
+  },
+  {
+    "path": "AutoModelLab_v30/requirements.txt",
+    "existed": true
+  },
+  {
+    "path": "busan_restroom_dashboard/automodel_lab/requirements.txt",
+    "existed": true
+  }
+]
