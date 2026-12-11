@@ -17,3 +17,7 @@ holidays>=0.60,<1
 
 # Cross-platform, non-destructive worker process checks.
 psutil>=6,<8
+
+# CPU inference packages and this branch\'s editable analysis source.
+--extra-index-url https://download.pytorch.org/whl/cpu
+-e "./Busan_Admin_Integrated_Excel 2/cctv-analysis[analysis,streamlit]"
