@@ -2,6 +2,7 @@ from pathlib import Path
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import html, json, hashlib, mimetypes, subprocess, sys, io, importlib.metadata
+from urllib.parse import urlsplit
 import pandas as pd
 import streamlit as st
 from core import ROOT, DATA, ROOMS, COLS, TERMINAL, settings, save_settings, latest_run, run_data, at, values, common_end, label, wait_label, start_run, request_stop, cctv_stamp
@@ -112,14 +113,25 @@ def media_urls():
         if not source:continue
         original=Path(source).expanduser()
         if not original.is_file():continue
-        p=original
+        saved_preview=cfg.get('previews',{}).get(source)
+        p=Path(saved_preview).expanduser() if saved_preview else original
+        if not p.is_file():p=original
         try:
-            stat=original.stat()
-            with st.spinner(ROOMS[r]+' CCTV 재생 준비 중… (최초 1회)'):
-                p=Path(compatible_media(str(original.resolve()),stat.st_size,stat.st_mtime_ns))
+            if p==original:
+                stat=original.stat()
+                with st.spinner(ROOMS[r]+' CCTV 재생 준비 중… (최초 1회)'):
+                    p=Path(compatible_media(str(original.resolve()),stat.st_size,stat.st_mtime_ns))
         except Exception as error:
             st.warning(ROOMS[r]+' CCTV 재생 준비를 확인해 주세요: '+str(error))
-        urls[r]=get_instance().media_file_mgr.add(str(p),mimetypes.guess_type(str(p))[0] or 'video/mp4',f'common-player-{r}')
+        media_url=get_instance().media_file_mgr.add(str(p),mimetypes.guess_type(str(p))[0] or 'video/mp4',f'common-player-{r}')
+        # HTML srcdoc inherits the app document base. Root-relative /media
+        # bypasses the Community Cloud /~/+/ proxy; keep the app base path.
+        parsed=urlsplit(media_url)
+        host=urlsplit(st.context.url).netloc
+        if parsed.path.startswith('/media/') and (not parsed.netloc or parsed.netloc==host):
+            media_url='.'+parsed.path
+            if parsed.query:media_url+='?'+parsed.query
+        urls[r]=media_url
     return urls
 
 
